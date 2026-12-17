@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Meet Clark: a software engineering student exploring technology, building ideas, and learning along the way."
+    >
+    <meta name="theme-color" content="#f5f2eb">
+    <title>Clark — Curious by design</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f5f2eb;
+        --ink: #17241f;
+        --muted: #68716a;
+        --line: #d7d4cb;
+        --accent: #bd633e;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: Arial, Helvetica, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .page {
+        width: min(1120px, calc(100% - 48px));
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 76px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .wordmark {
+        font-family: var(--serif);
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -1.5px;
+        text-decoration: none;
+      }
+
+      .edition {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+        gap: 72px;
+        align-items: end;
+        padding: 98px 0 74px;
+      }
+
+      .eyebrow,
+      .section-label {
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 700px;
+        margin: 20px 0 24px;
+        font-family: var(--serif);
+        font-size: clamp(58px, 9vw, 112px);
+        font-weight: 400;
+        letter-spacing: -6px;
+        line-height: 0.92;
+      }
+
+      h1 em {
+        color: var(--accent);
+        font-weight: 400;
+      }
+
+      .dek {
+        max-width: 560px;
+        margin: 0;
+        color: #48534c;
+        font-family: var(--serif);
+        font-size: clamp(19px, 2.2vw, 24px);
+        line-height: 1.5;
+      }
+
+      .hero-note {
+        padding: 0 0 5px 24px;
+        border-left: 1px solid var(--accent);
+      }
+
+      .hero-note p {
+        margin: 0 0 12px;
+        font-family: var(--serif);
+        font-size: 21px;
+        line-height: 1.4;
+      }
+
+      .hero-note span {
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+
+      .rule {
+        border: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .story {
+        display: grid;
+        grid-template-columns: 0.7fr 1.3fr;
+        gap: 72px;
+        padding: 62px 0 76px;
+      }
+
+      .story h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 38px;
+        font-weight: 400;
+        letter-spacing: -1.5px;
+      }
+
+      .story-copy p {
+        margin: 0 0 20px;
+        color: #48534c;
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      .story-copy p:last-child {
+        margin-bottom: 0;
+      }
+
+      .interests {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .interest {
+        min-height: 148px;
+        padding: 26px 28px 28px 0;
+      }
+
+      .interest + .interest {
+        padding-left: 28px;
+        border-left: 1px solid var(--line);
+      }
+
+      .interest small {
+        color: var(--accent);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+      }
+
+      .interest h3 {
+        margin: 14px 0 8px;
+        font-family: var(--serif);
+        font-size: 23px;
+        font-weight: 400;
+      }
+
+      .interest p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .closing {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+        padding: 64px 0 70px;
+      }
+
+      .closing p {
+        max-width: 650px;
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(25px, 4vw, 42px);
+        letter-spacing: -1px;
+        line-height: 1.18;
+      }
+
+      .closing p em {
+        color: var(--accent);
+      }
+
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        padding: 18px 0 24px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      @media (max-width: 700px) {
+        .page {
+          width: min(100% - 40px, 560px);
+        }
+
+        .topbar {
+          min-height: 62px;
+          gap: 16px;
+        }
+
+        .edition {
+          font-size: 9px;
+          letter-spacing: 1.2px;
+          text-align: right;
+        }
+
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 28px;
+          padding: 58px 0 42px;
+        }
+
+        .eyebrow,
+        .section-label {
+          font-size: 9px;
+          letter-spacing: 1.5px;
+        }
+
+        h1 {
+          margin: 18px 0;
+          font-size: clamp(54px, 15vw, 72px);
+          letter-spacing: -3px;
+        }
+
+        .dek {
+          font-size: 18px;
+          line-height: 1.45;
+        }
+
+        .hero-note {
+          max-width: 360px;
+          padding-left: 16px;
+        }
+
+        .hero-note p {
+          font-size: 18px;
+        }
+
+        .story {
+          grid-template-columns: 1fr;
+          gap: 18px;
+          padding: 38px 0 42px;
+        }
+
+        .story h2 {
+          font-size: 34px;
+        }
+
+        .story-copy p {
+          margin-bottom: 16px;
+          font-size: 15px;
+          line-height: 1.72;
+        }
+
+        .interests {
+          grid-template-columns: 1fr;
+          gap: 10px;
+          border: 0;
+        }
+
+        .interest,
+        .interest + .interest {
+          min-height: auto;
+          padding: 17px 18px;
+          border: 1px solid var(--line);
+          border-left: 2px solid var(--accent);
+        }
+
+        .closing {
+          align-items: flex-start;
+          padding: 42px 0;
+        }
+
+        .footer {
+          flex-wrap: wrap;
+          justify-content: flex-start;
+          gap: 12px;
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="page topbar">
+      <a class="wordmark" href="#" aria-label="Clark home">Clark.</a>
+      <span class="edition">A personal profile · 2026</span>
+    </header>
+
+    <main>
+      <section class="page hero" aria-labelledby="headline">
+        <div>
+          <div class="eyebrow">Software engineering student · Curious by design</div>
+          <h1 id="headline">A mind for<br><em>what’s next.</em></h1>
+          <p class="dek">
+            Exploring technology, testing ideas, and learning how to turn
+            curiosity into things that make a difference.
+          </p>
+        </div>
+        <aside class="hero-note">
+          <p>“This little corner of the internet is a place to share the journey.”</p>
+          <span>Clark · In their own words</span>
+        </aside>
+      </section>
+
+      <hr class="page rule">
+
+      <section class="page story" aria-labelledby="about-heading">
+        <div>
+          <div class="section-label">The short version</div>
+          <h2 id="about-heading">A little<br>about me</h2>
+        </div>
+        <div class="story-copy">
+          <p>
+            I’m Clark, a Software Engineering student with a curiosity about
+            technology, how things work, and how ideas can become something useful.
+          </p>
+          <p>
+            I enjoy exploring software development, artificial intelligence, and
+            cybersecurity. I like experimenting with new tools, building small
+            projects, and taking on challenging ideas just to see how far I can
+            take them.
+          </p>
+          <p>
+            Outside academics and technology, I enjoy basketball, discovering new
+            things, and thoughtful conversations. I’m also interested in
+            entrepreneurship and the ways technology can make everyday life a
+            little easier.
+          </p>
+          <p>
+            I’m still learning, figuring things out, and exploring what I’m
+            capable of. This is simply a place to share some of that journey.
+          </p>
+        </div>
+      </section>
+
+      <section class="page interests" aria-label="Clark's interests">
+        <article class="interest">
+          <small>01 / BUILD</small>
+          <h3>Software &amp; ideas</h3>
+          <p>Learning by making, experimenting, and bringing useful ideas to life.</p>
+        </article>
+        <article class="interest">
+          <small>02 / EXPLORE</small>
+          <h3>Emerging technology</h3>
+          <p>Following curiosity through AI, cybersecurity, and how things work.</p>
+        </article>
+        <article class="interest">
+          <small>03 / LIVE</small>
+          <h3>Beyond the screen</h3>
+          <p>Basketball, new discoveries, thoughtful conversations, and big ideas.</p>
+        </article>
+      </section>
+
+      <section class="page closing" aria-label="A note from Clark">
+        <p>Still learning. Always exploring.<br><em>Just getting started.</em></p>
+      </section>
+    </main>
+
+    <footer class="page footer">
+      <span>Clark · Personal profile</span>
+      <span>Made as a work in progress</span>
+    </footer>
+  </body>
+</html>
