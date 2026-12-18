@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111522">
+    <meta name="description" content="A tiny cursor-guided arcade game prototype.">
+    <title>Tailspin — A tiny trap-run</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111522;
+        --panel: #1a2030;
+        --line: #333b4e;
+        --ink: #f5f0e5;
+        --muted: #a4adbf;
+        --mint: #a9e3ce;
+        --coral: #ff9a79;
+        --gold: #f8d48c;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: "Trebuchet MS", Arial, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% -20%, #29334b 0, transparent 48rem),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+      }
+
+      button { font: inherit; }
+
+      .shell {
+        width: min(1050px, calc(100% - 36px));
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        font-family: var(--serif);
+        font-size: 24px;
+        letter-spacing: -1px;
+      }
+
+      .prototype-label {
+        color: var(--mint);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+      }
+
+      main { padding: 36px 0 56px; }
+
+      .intro {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 24px;
+        margin-bottom: 22px;
+      }
+
+      .kicker {
+        color: var(--coral);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 10px 0 8px;
+        font-family: var(--serif);
+        font-size: clamp(42px, 7vw, 72px);
+        font-weight: 400;
+        letter-spacing: -3px;
+        line-height: 0.96;
+      }
+
+      h1 em {
+        color: var(--coral);
+        font-weight: 400;
+      }
+
+      .intro p {
+        max-width: 560px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .game-card {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: #161b28;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+      }
+
+      .hud {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(26, 32, 48, 0.9);
+      }
+
+      .hud-group {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .stat {
+        display: grid;
+        gap: 3px;
+      }
+
+      .stat-label {
+        color: var(--muted);
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+      }
+
+      .stat-value {
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 18px;
+      }
+
+      .status {
+        color: var(--mint);
+        font-size: 10px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .board-wrap {
+        position: relative;
+        aspect-ratio: 16 / 8.5;
+        min-height: 280px;
+        background: #121b29;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+        background: rgba(13, 18, 30, 0.72);
+        backdrop-filter: blur(7px);
+        text-align: center;
+      }
+
+      .overlay[hidden] { display: none; }
+
+      .overlay-card {
+        width: min(410px, 100%);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        background: rgba(25, 32, 48, 0.96);
+        padding: 27px;
+      }
+
+      .overlay-kicker {
+        color: var(--mint);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+      }
+
+      .overlay h2 {
+        margin: 10px 0;
+        font-family: var(--serif);
+        font-size: 34px;
+        font-weight: 400;
+      }
+
+      .overlay p {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .primary,
+      .secondary {
+        min-height: 42px;
+        border: 1px solid var(--coral);
+        border-radius: 999px;
+        background: var(--coral);
+        color: #201b22;
+        padding: 0 18px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+
+      .primary:hover,
+      .primary:focus-visible { background: #ffb59b; }
+
+      .secondary {
+        border-color: var(--line);
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .secondary:hover,
+      .secondary:focus-visible { border-color: var(--mint); }
+
+      .touch-hint {
+        display: none;
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 1px;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .mobile-controls {
+        display: none;
+      }
+
+      .below {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 16px 3px 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      .below strong {
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .below span:last-child { text-align: right; }
+
+      @media (max-width: 650px) {
+        .shell { width: min(100% - 24px, 500px); }
+        header { padding: 17px 0; }
+        main { padding-top: 27px; }
+
+        .intro {
+          display: block;
+          margin-bottom: 18px;
+        }
+
+        h1 { letter-spacing: -2px; }
+        .intro p { font-size: 13px; }
+        .hud { padding: 12px; }
+        .hud-group { gap: 12px; }
+        .status { display: none; }
+        .board-wrap { min-height: 300px; aspect-ratio: 1 / 1.13; }
+        .mobile-controls {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          margin-top: 16px;
+          padding: 14px 16px;
+          border: 1px solid var(--line);
+          border-radius: 18px;
+          background: rgba(26, 32, 48, 0.8);
+        }
+
+        .mobile-controls-copy {
+          max-width: 150px;
+          color: var(--muted);
+          font-size: 11px;
+          line-height: 1.5;
+        }
+
+        .mobile-controls-copy strong {
+          display: block;
+          margin-bottom: 4px;
+          color: var(--ink);
+          font-size: 10px;
+          letter-spacing: 1.1px;
+          text-transform: uppercase;
+        }
+
+        .dpad {
+          display: grid;
+          grid-template-columns: repeat(3, 48px);
+          grid-template-rows: repeat(2, 44px);
+          gap: 5px;
+          touch-action: none;
+          user-select: none;
+          -webkit-user-select: none;
+        }
+
+        .dpad button {
+          display: grid;
+          place-items: center;
+          border: 1px solid #49536a;
+          border-radius: 12px;
+          background: #232b3e;
+          color: var(--ink);
+          font-size: 20px;
+          line-height: 1;
+          cursor: pointer;
+          touch-action: none;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .dpad button:active,
+        .dpad button.pressed {
+          border-color: var(--mint);
+          background: #33475a;
+          color: var(--mint);
+          transform: scale(0.96);
+        }
+
+        .dpad button:focus-visible {
+          outline: 2px solid var(--mint);
+          outline-offset: 2px;
+        }
+
+        .dpad-up { grid-column: 2; grid-row: 1; }
+        .dpad-left { grid-column: 1; grid-row: 2; }
+        .dpad-down { grid-column: 2; grid-row: 2; }
+        .dpad-right { grid-column: 3; grid-row: 2; }
+
+        .touch-hint { display: block; padding: 10px 8px 0; }
+        .below { flex-direction: column; gap: 5px; padding-top: 10px; }
+        .below span:last-child { text-align: left; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">Tailspin<span style="color: var(--coral)">.</span></div>
+        <div class="prototype-label">Local game prototype · v0.1</div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div class="kicker">One tiny game, a few nasty surprises</div>
+          <h1>Follow the <em>spark.</em></h1>
+          <p>Guide a little light with your pointer. Gather the sparks, grow your tail, and reach the exit before the trap floor wakes up.</p>
+        </section>
+
+        <section class="game-card" aria-label="Tailspin game">
+          <div class="hud">
+            <div class="hud-group">
+              <div class="stat"><span class="stat-label">Level</span><span class="stat-value" id="level-value">01 / 03</span></div>
+              <div class="stat"><span class="stat-label">Sparks</span><span class="stat-value" id="score-value">0 / 3</span></div>
+              <div class="stat"><span class="stat-label">Tail</span><span class="stat-value" id="tail-value">04</span></div>
+            </div>
+            <span class="status" id="status-value">Gather 3 sparks</span>
+            <button class="secondary" id="pause-button" type="button" aria-label="Pause game" hidden>Pause</button>
+          </div>
+          <div class="board-wrap" id="board-wrap">
+            <canvas id="game" aria-label="Game field. Move the pointer or use arrow keys to guide the spark."></canvas>
+            <div class="overlay" id="overlay">
+              <div class="overlay-card">
+                <div class="overlay-kicker" id="overlay-kicker">A small experiment</div>
+                <h2 id="overlay-title">Ready, curious?</h2>
+                <p id="overlay-copy">Move your pointer or use the arrow keys. Collect all three sparks to open the exit. Don’t hit the walls, your own tail, or the traps.</p>
+                <button class="primary" id="start-button" type="button">Play the prototype</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="mobile-controls" aria-label="On-screen movement controls">
+          <div class="mobile-controls-copy">
+            <strong>Thumb controls</strong>
+            Hold a direction to steer. Release to stop.
+          </div>
+          <div class="dpad" role="group" aria-label="Hold to steer">
+            <button class="dpad-up" type="button" data-direction="arrowup" aria-label="Move up">↑</button>
+            <button class="dpad-left" type="button" data-direction="arrowleft" aria-label="Move left">←</button>
+            <button class="dpad-down" type="button" data-direction="arrowdown" aria-label="Move down">↓</button>
+            <button class="dpad-right" type="button" data-direction="arrowright" aria-label="Move right">→</button>
+          </div>
+        </section>
+        <p class="touch-hint">Pointer and keyboard remain available too</p>
+        <div class="below">
+          <span><strong>Controls:</strong> Direction pad, pointer, or arrow keys</span>
+          <span>Prototype only · Progress isn’t saved yet</span>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const canvas = document.querySelector("#game");
+        const context = canvas.getContext("2d");
+        const board = document.querySelector("#board-wrap");
+        const overlay = document.querySelector("#overlay");
+        const overlayKicker = document.querySelector("#overlay-kicker");
+        const overlayTitle = document.querySelector("#overlay-title");
+        const overlayCopy = document.querySelector("#overlay-copy");
+        const startButton = document.querySelector("#start-button");
+        const pauseButton = document.querySelector("#pause-button");
+        const directionButtons = document.querySelectorAll("[data-direction]");
+        const levelValue = document.querySelector("#level-value");
+        const scoreValue = document.querySelector("#score-value");
+        const tailValue = document.querySelector("#tail-value");
+        const statusValue = document.querySelector("#status-value");
+
+        const levels = [
+          { sparks: [[0.28, 0.28], [0.72, 0.32], [0.46, 0.69]], exit: [0.86, 0.5], traps: [[0.49, 0.18, 0.11, 0.08], [0.64, 0.57, 0.1, 0.1]] },
+          { sparks: [[0.2, 0.65], [0.51, 0.25], [0.76, 0.7]], exit: [0.84, 0.25], traps: [[0.32, 0.42, 0.13, 0.1], [0.58, 0.39, 0.12, 0.11], [0.73, 0.17, 0.08, 0.13]] },
+          { sparks: [[0.19, 0.25], [0.48, 0.75], [0.75, 0.27]], exit: [0.85, 0.72], traps: [[0.34, 0.2, 0.1, 0.13], [0.6, 0.55, 0.12, 0.11], [0.44, 0.48, 0.1, 0.1], [0.75, 0.42, 0.1, 0.1]] },
+        ];
+
+        const state = {
+          width: 0,
+          height: 0,
+          dpr: 1,
+          running: false,
+          paused: false,
+          ended: false,
+          level: 0,
+          score: 0,
+          collected: [],
+          segments: [],
+          target: { x: 0, y: 0 },
+          player: { x: 0, y: 0 },
+          keys: new Set(),
+          lastTime: 0,
+          elapsed: 0,
+          animation: 0,
+          trapPhase: 0,
+        };
+
+        const TAU = Math.PI * 2;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        function resizeCanvas() {
+          const rect = canvas.getBoundingClientRect();
+          state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+          state.width = rect.width;
+          state.height = rect.height;
+          canvas.width = Math.round(rect.width * state.dpr);
+          canvas.height = Math.round(rect.height * state.dpr);
+          context.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+          if (!state.running) draw();
+        }
+
+        function currentLevel() {
+          return levels[state.level];
+        }
+
+        function pointFromRatio(pair) {
+          const pad = 30;
+          return {
+            x: pad + pair[0] * (state.width - pad * 2),
+            y: pad + pair[1] * (state.height - pad * 2),
+          };
+        }
+
+        function resetLevel() {
+          state.score = 0;
+          state.collected = [];
+          state.elapsed = 0;
+          state.trapPhase = 0;
+          const start = { x: 38, y: state.height * 0.5 };
+          state.player = { ...start };
+          state.target = { ...start };
+          state.segments = Array.from({ length: 4 }, (_, index) => ({
+            x: start.x - (index + 1) * 11,
+            y: start.y,
+          }));
+          updateHud();
+        }
+
+        function updateHud() {
+          levelValue.textContent = `${String(state.level + 1).padStart(2, "0")} / 03`;
+          scoreValue.textContent = `${state.score} / 3`;
+          tailValue.textContent = String(state.segments.length).padStart(2, "0");
+          statusValue.textContent = state.score === 3 ? "Find the exit" : `Gather ${3 - state.score} spark${state.score === 2 ? "" : "s"}`;
+        }
+
+        function setOverlay(kicker, title, copy, buttonText) {
+          overlayKicker.textContent = kicker;
+          overlayTitle.textContent = title;
+          overlayCopy.textContent = copy;
+          startButton.textContent = buttonText;
+          overlay.hidden = false;
+        }
+
+        function startGame() {
+          if (state.ended) {
+            state.level = 0;
+            state.ended = false;
+          }
+          resetLevel();
+          state.running = true;
+          state.paused = false;
+          state.lastTime = performance.now();
+          overlay.hidden = true;
+          pauseButton.hidden = false;
+          pauseButton.textContent = "Pause";
+          pauseButton.setAttribute("aria-label", "Pause game");
+          cancelAnimationFrame(state.animation);
+          state.animation = requestAnimationFrame(loop);
+        }
+
+        function pauseGame() {
+          if (!state.running) return;
+          state.paused = !state.paused;
+          if (state.paused) {
+            pauseButton.textContent = "Resume";
+            pauseButton.setAttribute("aria-label", "Resume game");
+            setOverlay("Take a breath", "Paused.", "Your little spark is waiting right where you left it.", "Resume game");
+            startButton.focus();
+          } else {
+            overlay.hidden = true;
+            pauseButton.textContent = "Pause";
+            pauseButton.setAttribute("aria-label", "Pause game");
+            state.lastTime = performance.now();
+            state.animation = requestAnimationFrame(loop);
+          }
+        }
+
+        function pointerToGame(event) {
+          const rect = canvas.getBoundingClientRect();
+          state.target.x = Math.max(12, Math.min(state.width - 12, event.clientX - rect.left));
+          state.target.y = Math.max(12, Math.min(state.height - 12, event.clientY - rect.top));
+        }
+
+        function onKeyDown(event) {
+          const key = event.key.toLowerCase();
+          if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", " "].includes(key)) {
+            event.preventDefault();
+            state.keys.add(key);
+          }
+          if (key === "escape" && state.running && !state.ended) pauseGame();
+        }
+
+        function onKeyUp(event) {
+          state.keys.delete(event.key.toLowerCase());
+        }
+
+        function releaseDirection(button) {
+          state.keys.delete(button.dataset.direction);
+          button.classList.remove("pressed");
+        }
+
+        directionButtons.forEach((button) => {
+          button.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            button.setPointerCapture(event.pointerId);
+            state.keys.add(button.dataset.direction);
+            button.classList.add("pressed");
+          });
+          button.addEventListener("pointerup", () => releaseDirection(button));
+          button.addEventListener("pointercancel", () => releaseDirection(button));
+          button.addEventListener("lostpointercapture", () => releaseDirection(button));
+          button.addEventListener("contextmenu", (event) => event.preventDefault());
+        });
+
+        function update(delta) {
+          const speed = 190;
+          let dx = 0;
+          let dy = 0;
+          if (state.keys.has("arrowleft") || state.keys.has("a")) dx -= 1;
+          if (state.keys.has("arrowright") || state.keys.has("d")) dx += 1;
+          if (state.keys.has("arrowup") || state.keys.has("w")) dy -= 1;
+          if (state.keys.has("arrowdown") || state.keys.has("s")) dy += 1;
+
+          if (dx || dy) {
+            const length = Math.hypot(dx, dy) || 1;
+            state.target.x = Math.max(12, Math.min(state.width - 12, state.target.x + (dx / length) * speed * delta));
+            state.target.y = Math.max(12, Math.min(state.height - 12, state.target.y + (dy / length) * speed * delta));
+          }
+
+          const follow = 1 - Math.exp(-delta * 9);
+          state.player.x += (state.target.x - state.player.x) * follow;
+          state.player.y += (state.target.y - state.player.y) * follow;
+
+          let previous = state.player;
+          for (const segment of state.segments) {
+            const sx = previous.x - segment.x;
+            const sy = previous.y - segment.y;
+            const distance = Math.hypot(sx, sy);
+            const gap = 11;
+            if (distance > gap) {
+              const adjust = (distance - gap) / distance;
+              segment.x += sx * adjust;
+              segment.y += sy * adjust;
+            }
+            previous = segment;
+          }
+
+          state.elapsed += delta;
+          state.trapPhase += delta;
+          checkCollisions();
+        }
+
+        function rectForTrap(trap) {
+          const margin = 30;
+          return {
+            x: margin + trap[0] * (state.width - margin * 2),
+            y: margin + trap[1] * (state.height - margin * 2),
+            w: trap[2] * state.width,
+            h: trap[3] * state.height,
+          };
+        }
+
+        function trapIsHot(index) {
+          const phase = (state.trapPhase + index * 0.85) % 3.2;
+          return phase > 1.15 && phase < 2.45;
+        }
+
+        function checkCollisions() {
+          const radius = 7;
+          if (
+            state.player.x < radius ||
+            state.player.y < radius ||
+            state.player.x > state.width - radius ||
+            state.player.y > state.height - radius
+          ) {
+            loseLife();
+            return;
+          }
+
+          for (let index = 3; index < state.segments.length; index += 1) {
+            const segment = state.segments[index];
+            if (Math.hypot(state.player.x - segment.x, state.player.y - segment.y) < 11) {
+              loseLife();
+              return;
+            }
+          }
+
+          currentLevel().traps.forEach((trap, index) => {
+            if (!trapIsHot(index)) return;
+            const rect = rectForTrap(trap);
+            const inX = state.player.x > rect.x && state.player.x < rect.x + rect.w;
+            const inY = state.player.y > rect.y && state.player.y < rect.y + rect.h;
+            if (inX && inY) loseLife();
+          });
+
+          currentLevel().sparks.forEach((spark, index) => {
+            if (state.collected.includes(index)) return;
+            const point = pointFromRatio(spark);
+            if (Math.hypot(state.player.x - point.x, state.player.y - point.y) < 18) {
+              state.collected.push(index);
+              state.score += 1;
+              state.segments.push({ ...state.segments[state.segments.length - 1] });
+              updateHud();
+            }
+          });
+
+          if (state.score === 3) {
+            const exit = pointFromRatio(currentLevel().exit);
+            if (Math.hypot(state.player.x - exit.x, state.player.y - exit.y) < 23) completeLevel();
+          }
+        }
+
+        function loseLife() {
+          if (!state.running || state.paused || state.ended) return;
+          state.running = false;
+          state.paused = false;
+          cancelAnimationFrame(state.animation);
+          pauseButton.hidden = true;
+          setOverlay("The traps got you", "Tail tangled.", "No worries. The level resets, and the traps won’t remember a thing.", "Try this level again");
+        }
+
+        function completeLevel() {
+          state.running = false;
+          cancelAnimationFrame(state.animation);
+          pauseButton.hidden = true;
+          if (state.level === levels.length - 1) {
+            state.ended = true;
+            setOverlay("You made it", "Tiny triumph!", "You followed the spark, dodged every surprise, and made it through all three levels.", "Play again");
+            return;
+          }
+          state.level += 1;
+          setOverlay("A door opens", `Level ${String(state.level + 1).padStart(2, "0")}.`, "The next room has new traps. Ready to follow another spark?", "Next level");
+        }
+
+        function roundedRect(x, y, width, height, radius) {
+          context.beginPath();
+          context.roundRect(x, y, width, height, radius);
+        }
+
+        function drawBackground() {
+          const gradient = context.createLinearGradient(0, 0, 0, state.height);
+          gradient.addColorStop(0, "#19283b");
+          gradient.addColorStop(1, "#101824");
+          context.fillStyle = gradient;
+          context.fillRect(0, 0, state.width, state.height);
+
+          context.save();
+          context.strokeStyle = "rgba(156, 189, 199, 0.08)";
+          context.lineWidth = 1;
+          const step = 32;
+          for (let x = 0; x <= state.width; x += step) {
+            context.beginPath();
+            context.moveTo(x, 0);
+            context.lineTo(x, state.height);
+            context.stroke();
+          }
+          for (let y = 0; y <= state.height; y += step) {
+            context.beginPath();
+            context.moveTo(0, y);
+            context.lineTo(state.width, y);
+            context.stroke();
+          }
+          context.restore();
+
+          const vignette = context.createRadialGradient(
+            state.width / 2, state.height / 2, state.height * 0.12,
+            state.width / 2, state.height / 2, state.width * 0.68,
+          );
+          vignette.addColorStop(0, "rgba(10, 14, 21, 0)");
+          vignette.addColorStop(1, "rgba(10, 14, 21, 0.42)");
+          context.fillStyle = vignette;
+          context.fillRect(0, 0, state.width, state.height);
+        }
+
+        function drawTraps() {
+          currentLevel().traps.forEach((trap, index) => {
+            const rect = rectForTrap(trap);
+            const hot = trapIsHot(index);
+            const pulse = 0.55 + Math.sin(state.trapPhase * 5 + index) * 0.1;
+            context.save();
+            context.shadowBlur = hot ? 24 : 9;
+            context.shadowColor = hot ? "rgba(255, 108, 104, 0.75)" : "rgba(255, 154, 121, 0.18)";
+            roundedRect(rect.x, rect.y, rect.w, rect.h, 7);
+            context.fillStyle = hot
+              ? `rgba(255, 94, 99, ${0.24 + pulse * 0.12})`
+              : "rgba(233, 147, 112, 0.10)";
+            context.fill();
+            context.strokeStyle = hot ? "rgba(255, 154, 143, 0.9)" : "rgba(255, 174, 135, 0.42)";
+            context.lineWidth = 1.5;
+            context.stroke();
+
+            const spikes = Math.max(3, Math.floor(rect.w / 14));
+            context.fillStyle = hot ? "#ff8e88" : "rgba(243, 181, 133, 0.65)";
+            context.beginPath();
+            for (let spike = 0; spike < spikes; spike += 1) {
+              const x = rect.x + (spike + 0.5) * rect.w / spikes;
+              context.moveTo(x - 4, rect.y + rect.h / 2);
+              context.lineTo(x, rect.y + rect.h / 2 - 5);
+              context.lineTo(x + 4, rect.y + rect.h / 2);
+            }
+            context.fill();
+            context.restore();
+          });
+        }
+
+        function drawSparks(time) {
+          currentLevel().sparks.forEach((spark, index) => {
+            if (state.collected.includes(index)) return;
+            const point = pointFromRatio(spark);
+            const bob = reducedMotion.matches ? 0 : Math.sin(time / 330 + index) * 3;
+            context.save();
+            context.shadowColor = "#f8d48c";
+            context.shadowBlur = 20;
+            context.fillStyle = "#f8d48c";
+            context.beginPath();
+            context.arc(point.x, point.y + bob, 5, 0, TAU);
+            context.fill();
+            context.restore();
+            context.strokeStyle = "rgba(248, 212, 140, 0.42)";
+            context.beginPath();
+            context.arc(point.x, point.y + bob, 10, 0, TAU);
+            context.stroke();
+          });
+        }
+
+        function drawExit() {
+          const point = pointFromRatio(currentLevel().exit);
+          const active = state.score === 3;
+          const pulse = reducedMotion.matches ? 0 : Math.sin(state.elapsed * 4) * 2;
+          context.save();
+          context.shadowColor = active ? "#a9e3ce" : "#7c8897";
+          context.shadowBlur = active ? 24 : 8;
+          context.strokeStyle = active ? "#a9e3ce" : "#768292";
+          context.lineWidth = 2;
+          context.beginPath();
+          context.arc(point.x, point.y, 13 + pulse, 0, TAU);
+          context.stroke();
+          context.beginPath();
+          context.arc(point.x, point.y, 6, 0, TAU);
+          context.stroke();
+          context.fillStyle = active ? "#a9e3ce" : "#475361";
+          context.fillText(active ? "EXIT" : "LOCKED", point.x - 15, point.y + 29);
+          context.restore();
+        }
+
+        function drawSnake(time) {
+          context.save();
+          context.lineCap = "round";
+          context.lineJoin = "round";
+          context.beginPath();
+          context.moveTo(state.player.x, state.player.y);
+          state.segments.forEach((segment) => context.lineTo(segment.x, segment.y));
+          context.strokeStyle = "rgba(169, 227, 206, 0.27)";
+          context.lineWidth = 8;
+          context.stroke();
+
+          for (let index = state.segments.length - 1; index >= 0; index -= 1) {
+            const segment = state.segments[index];
+            const size = Math.max(3, 5.2 - index * 0.035);
+            context.fillStyle = index < 3 ? "#78c8b3" : "#5c9e96";
+            context.beginPath();
+            context.arc(segment.x, segment.y, size, 0, TAU);
+            context.fill();
+          }
+
+          const glow = context.createRadialGradient(state.player.x, state.player.y, 1, state.player.x, state.player.y, 22);
+          glow.addColorStop(0, "rgba(248, 212, 140, 0.95)");
+          glow.addColorStop(0.25, "rgba(255, 154, 121, 0.75)");
+          glow.addColorStop(1, "rgba(255, 154, 121, 0)");
+          context.fillStyle = glow;
+          context.beginPath();
+          context.arc(state.player.x, state.player.y, 22, 0, TAU);
+          context.fill();
+          context.fillStyle = "#fff1c8";
+          context.beginPath();
+          context.arc(state.player.x, state.player.y, 6 + (reducedMotion.matches ? 0 : Math.sin(time / 170) * 0.6), 0, TAU);
+          context.fill();
+          context.restore();
+        }
+
+        function draw(time = 0) {
+          if (!state.width || !state.height) return;
+          context.clearRect(0, 0, state.width, state.height);
+          drawBackground();
+          drawTraps();
+          drawSparks(time);
+          drawExit();
+          drawSnake(time);
+        }
+
+        function loop(time) {
+          if (!state.running || state.paused) return;
+          const delta = Math.min((time - state.lastTime) / 1000, 0.04);
+          state.lastTime = time;
+          update(delta);
+          draw(time);
+          if (state.running && !state.paused) state.animation = requestAnimationFrame(loop);
+        }
+
+        canvas.addEventListener("pointermove", pointerToGame);
+        canvas.addEventListener("pointerdown", (event) => {
+          canvas.setPointerCapture?.(event.pointerId);
+          pointerToGame(event);
+        });
+        startButton.addEventListener("click", () => {
+          if (state.paused) {
+            state.paused = false;
+            overlay.hidden = true;
+            pauseButton.textContent = "Pause";
+            pauseButton.setAttribute("aria-label", "Pause game");
+            state.lastTime = performance.now();
+            state.animation = requestAnimationFrame(loop);
+            return;
+          }
+          if (state.level > 0 && !state.ended && !state.running) {
+            resetLevel();
+            state.running = true;
+            state.lastTime = performance.now();
+            overlay.hidden = true;
+            pauseButton.hidden = false;
+            state.animation = requestAnimationFrame(loop);
+            return;
+          }
+          startGame();
+        });
+        pauseButton.addEventListener("click", pauseGame);
+        window.addEventListener("keydown", onKeyDown);
+        window.addEventListener("keyup", onKeyUp);
+        window.addEventListener("blur", () => {
+          state.keys.clear();
+          directionButtons.forEach((button) => button.classList.remove("pressed"));
+        });
+        window.addEventListener("resize", resizeCanvas);
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && state.running && !state.paused) pauseGame();
+        });
+
+        resizeCanvas();
+        draw();
+      })();
+    </script>
+  </body>
+</html>
